@@ -122,6 +122,8 @@ func startGKETenantControllerManager(mgrCfg gkeTenantControllerManagerConfig) (c
 		"node-ipam-controller": func(cfg *gketenantcontrollers.ControllerConfig) error {
 			klog.Infof("Starting Node IPAM Controller for %s...", cfg.ProviderConfig.Name)
 			cidrs := utils.GetCIDRsFromProviderConfig(cfg.ProviderConfig)
+			tenantNodeIPAMConfig := mgrCfg.nodeIPAMConfig.DeepCopy()
+			tenantNodeIPAMConfig.EnableMultiSubnetCluster = false
 			_, started, err := nodeipam.StartNodeIpamController(
 				cfg.Context,
 				cfg.NodeInformer,
@@ -137,7 +139,7 @@ func startGKETenantControllerManager(mgrCfg gkeTenantControllerManagerConfig) (c
 				mgrCfg.completedConfig.ComponentConfig.KubeCloudShared.AllocateNodeCIDRs,
 				mgrCfg.nodeIPAMConfig.ServiceCIDR,
 				mgrCfg.nodeIPAMConfig.SecondaryServiceCIDR,
-				mgrCfg.nodeIPAMConfig,
+				tenantNodeIPAMConfig,
 				networkInformer,
 				gnpInformer,
 				nodeTopologyClient,
